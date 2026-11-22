@@ -1,0 +1,2741 @@
+SWE_riksdag_category = {
+	
+	
+	SWE_next_election = {
+		priority = 950
+		activation = { always = no }
+		available = { hidden_trigger = { always = no } }
+		cancel_trigger = {
+			
+		}
+		icon = GFX_decision_generic_colonial_administration
+		is_good = no
+		days_mission_timeout = 260
+		selectable_mission = no
+		timeout_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): timeout mission SWE_next_election"
+			SWE_general_elections = yes
+			country_event = NW_SWE.6
+			activate_mission = SWE_next_election
+			hidden_effect = { add_days_mission_timeout = { mission = SWE_next_election days = 1200 } }
+		}
+	}
+	
+	SWE_dissolute_the_riksdag = {
+		icon = GFX_decision_generic_political_rally
+		priority = 20
+
+		available = {
+		
+		}
+		visible = { 
+			date > 1937.01.01
+			NOT = { has_country_flag = SWE_parliament_elections_cooldown }
+		}
+	
+	#	custom_cost_trigger = {
+	#		set_temp_variable = { custom_cost_pp = global.threat }
+	#		check_variable = { has_political_power > custom_cost_pp }
+	#	
+	#	}
+	#	custom_cost_text = pol_power_cost
+		cost = 150 
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_dissolute_the_riksdag"
+	#		hidden_effect = { 
+	#			set_temp_variable = { custom_cost_pp = global.threat }
+	#			multiply_temp_variable = { var = custom_cost_pp value = -1 }
+	#			add_political_power = custom_cost_pp
+	#		}
+			hidden_effect = { remove_mission = SWE_next_election }
+			activate_mission = SWE_next_election
+			hidden_effect = { add_days_mission_timeout = { mission = SWE_next_election days = 1200 } }
+			add_stability = -0.1 
+			SWE_general_elections = yes
+			country_event = NW_SWE.6
+		}
+	}
+
+	SWE_dissolute_the_national_government = {
+		icon = SWE_dissolute_the_national_government
+		priority = 120
+
+		available = {
+			NOT = {
+				any_state = {
+					is_on_continent = europe
+					owner = {
+						has_war = yes
+					}
+				}
+			}
+			has_war = no 
+		}
+		visible = { 
+			
+			has_country_flag = SWE_national_government_is_ruling
+		}
+	#	modifier = {
+	#		civilian_factory_use = 3
+	#	}
+		custom_cost_trigger = {
+			set_temp_variable = { custom_cost_pp = global.threat }
+			check_variable = { has_political_power > custom_cost_pp }
+		
+		}
+		custom_cost_text = pol_power_cost
+		
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_dissolute_the_national_government"
+			hidden_effect = { 
+				set_temp_variable = { custom_cost_pp = global.threat }
+				multiply_temp_variable = { var = custom_cost_pp value = -1 }
+				add_political_power = custom_cost_pp
+			}
+			clr_country_flag = SWE_national_government_is_ruling
+		}
+	}
+
+	SWE_convince_the_KPSH_to_support_the_government = {
+		icon = GFX_decision_generic_political_address
+		priority = 70
+
+		available = {
+			has_country_flag = SWE_SDRPSH_is_government 
+			NOT = { has_country_flag = SWE_KPSH_is_supporting_government }
+			NOT = { has_country_flag = SWE_KPSH_dont_want_to_vote }
+		}
+		visible = { 
+			check_variable = { SWE_deputies_of_KPSH > 0 }
+			NOT = { has_country_flag = SWE_KPSH_is_government }
+		}
+	#	modifier = {
+	#		civilian_factory_use = 3
+	#	}
+		custom_cost_trigger = {
+			if = { 
+				limit = { check_variable = { SWE_deputies_of_KPSH < 10 } }
+				set_temp_variable = { custom_cost_pp = 30 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_deputies_of_KPSH }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		}
+		custom_cost_text = pol_power_cost
+		days_remove = 90
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_KPSH_to_support_the_government"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_deputies_of_KPSH < 10 } }
+					set_temp_variable = { custom_cost_pp = -30 }
+					add_political_power = custom_cost_pp 
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_deputies_of_KPSH }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp 
+				}
+			}
+			
+			set_country_flag = SWE_KPSH_is_supporting_government
+			SWE_update_government_support = yes
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_KPSH_to_support_the_government"
+			clr_country_flag = SWE_KPSH_is_supporting_government
+			SWE_update_government_support = yes 
+		}
+	}
+
+	SWE_convince_the_socialistic_party_to_support_the_government = {
+		icon = GFX_decision_generic_political_address
+		priority = 65
+
+		available = {
+			OR = { 
+				has_country_flag = SWE_SDRPSH_is_government 
+				has_country_flag = SWE_Peoples_party_is_government
+			}
+			NOT = { has_country_flag = SWE_socialistic_party_is_supporting_government }
+			NOT = { has_country_flag = SWE_socialists_dont_want_to_vote }
+		}
+		visible = { 
+			check_variable = { SWE_deputies_of_socialistic_party > 0 }
+			NOT = { has_country_flag = SWE_socialistic_part_is_government }
+		}
+	#	modifier = {
+	#		civilian_factory_use = 3
+	#	}
+		custom_cost_trigger = {
+			
+			if = { 
+				limit = { check_variable = { SWE_deputies_of_socialistic_party < 10 } }
+				set_temp_variable = { custom_cost_pp = 30 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_deputies_of_socialistic_party }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		}
+		custom_cost_text = pol_power_cost
+		days_remove = 90
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_socialistic_party_to_support_the_government"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_deputies_of_socialistic_party < 10 } }
+					set_temp_variable = { custom_cost_pp = -30 }
+					add_political_power = custom_cost_pp 
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_deputies_of_socialistic_party }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp 
+				}
+			}
+			
+			set_country_flag = SWE_socialistic_party_is_supporting_government
+			SWE_update_government_support = yes
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_socialistic_party_to_support_the_government"
+			clr_country_flag = SWE_socialistic_party_is_supporting_government
+			SWE_update_government_support = yes 
+		}
+	}
+
+	SWE_convince_the_SDRPSH_to_support_the_government = {
+		icon = GFX_decision_generic_political_address
+		priority = 60
+
+		available = {
+			OR = {
+				has_country_flag = SWE_Farm_league_is_government 
+				has_country_flag = SWE_Peoples_party_is_government
+			}
+			NOT = { has_country_flag = SWE_SDRPSH_is_supporting_government }
+			NOT = { has_country_flag = SWE_SDRPSH_dont_want_to_vote }
+		}
+		visible = { 
+			check_variable = { SWE_deputies_of_SDRPSH > 0 }
+			NOT = { has_country_flag = SWE_SDRPSH_is_government }
+		}
+	#	modifier = {
+	#		civilian_factory_use = 3
+	#	}
+		custom_cost_trigger = {
+			set_temp_variable = { custom_cost_pp = SWE_deputies_of_SDRPSH }
+			multiply_temp_variable = { var = custom_cost_pp value = 4 }
+			check_variable = { has_political_power > custom_cost_pp }
+		
+		}
+		custom_cost_text = pol_power_cost
+		days_remove = 90
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_SDRPSH_to_support_the_government"
+			hidden_effect = { 
+				set_temp_variable = { custom_cost_pp = SWE_deputies_of_SDRPSH }
+				multiply_temp_variable = { var = custom_cost_pp value = -4 }
+				add_political_power = custom_cost_pp
+			}
+			
+			set_country_flag = SWE_SDRPSH_is_supporting_government
+			SWE_update_government_support = yes
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_SDRPSH_to_support_the_government"
+			clr_country_flag = SWE_SDRPSH_is_supporting_government
+			SWE_update_government_support = yes 
+		}
+	}
+
+	SWE_convince_the_Farm_league_to_support_the_government = {
+		icon = GFX_decision_generic_political_address
+		priority = 56
+
+		available = {
+			OR = { 
+				has_country_flag = SWE_SDRPSH_is_government 
+				has_country_flag = SWE_General_election_league_is_government
+				has_country_flag = SWE_Peoples_party_is_government
+			}
+			NOT = { has_country_flag = SWE_Farm_league_is_supporting_government }
+			NOT = { has_country_flag = SWE_farmers_dont_want_to_vote }
+		}
+		visible = { 
+			check_variable = { SWE_deputies_of_Farm_league > 0 }
+			NOT = { has_country_flag = SWE_Farm_league_is_government }
+		}
+	#	modifier = {
+	#		civilian_factory_use = 3
+	#	}
+		custom_cost_trigger = {
+			set_temp_variable = { custom_cost_pp = SWE_deputies_of_Farm_league }
+			multiply_temp_variable = { var = custom_cost_pp value = 3 }
+			check_variable = { has_political_power > custom_cost_pp }
+		
+		}
+		custom_cost_text = pol_power_cost
+		days_remove = 90
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_Farm_league_to_support_the_government"
+			hidden_effect = { 
+				set_temp_variable = { custom_cost_pp = SWE_deputies_of_Farm_league }
+				multiply_temp_variable = { var = custom_cost_pp value = -3 }
+				add_political_power = custom_cost_pp
+			}
+			
+			set_country_flag = SWE_Farm_league_is_supporting_government
+			SWE_update_government_support = yes
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_Farm_league_to_support_the_government"
+			clr_country_flag = SWE_Farm_league_is_supporting_government
+			SWE_update_government_support = yes 
+		}
+	}
+
+	SWE_convince_the_Peoples_party_to_support_the_government = {
+		icon = GFX_decision_generic_political_address
+		priority = 55
+
+		available = {
+			OR = { 
+				has_country_flag = SWE_SDRPSH_is_government 
+				has_country_flag = SWE_Farm_league_is_government 
+				has_country_flag = SWE_General_election_league_is_government 
+			}
+			NOT = { has_country_flag = SWE_Peoples_party_is_supporting_government }
+			NOT = { has_country_flag = SWE_liberals_dont_want_to_vote }
+		}
+		visible = { 
+			check_variable = { SWE_deputies_of_Peoples_party > 0 }
+			NOT = { has_country_flag = SWE_Peoples_party_is_government }
+		}
+	#	modifier = {
+	#		civilian_factory_use = 3
+	#	}
+		custom_cost_trigger = {
+			set_temp_variable = { custom_cost_pp = SWE_deputies_of_Peoples_party }
+			multiply_temp_variable = { var = custom_cost_pp value = 3 }
+			check_variable = { has_political_power > custom_cost_pp }
+		
+		}
+		custom_cost_text = pol_power_cost
+		days_remove = 90
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_Peoples_party_to_support_the_government"
+			hidden_effect = { 
+				set_temp_variable = { custom_cost_pp = SWE_deputies_of_Peoples_party }
+				multiply_temp_variable = { var = custom_cost_pp value = -3 }
+				add_political_power = custom_cost_pp
+			}
+			set_country_flag = SWE_Peoples_party_is_supporting_government
+			SWE_update_government_support = yes
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_Peoples_party_to_support_the_government"
+			clr_country_flag = SWE_Peoples_party_is_supporting_government
+			SWE_update_government_support = yes 
+		}
+	}
+
+	SWE_convince_the_General_election_league_to_support_the_government = {
+		icon = GFX_decision_generic_political_address
+		priority = 50
+
+		available = {
+			OR = { 
+				has_country_flag = SWE_SDRPSH_is_government 
+				has_country_flag = SWE_Farm_league_is_government 
+				has_country_flag = SWE_Peoples_party_is_government
+			}
+			NOT = { has_country_flag = SWE_General_election_league_is_supporting_government }
+			NOT = { has_country_flag = SWE_conservatives_dont_want_to_vote }
+		}
+		visible = { 
+			check_variable = { SWE_deputies_of_General_Electoral_League > 0 }
+			NOT = { has_country_flag = SWE_General_election_league_is_government }
+		}
+	#	modifier = {
+	#		civilian_factory_use = 3
+	#	}
+		custom_cost_trigger = {
+			set_temp_variable = { custom_cost_pp = SWE_deputies_of_General_Electoral_League }
+			multiply_temp_variable = { var = custom_cost_pp value = 4 }
+			check_variable = { has_political_power > custom_cost_pp }
+		
+		}
+		custom_cost_text = pol_power_cost
+		days_remove = 90
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_General_election_league_to_support_the_government"
+			hidden_effect = { 
+				set_temp_variable = { custom_cost_pp = SWE_deputies_of_General_Electoral_League }
+				multiply_temp_variable = { var = custom_cost_pp value = -4 }
+				add_political_power = custom_cost_pp
+			}
+			set_country_flag = SWE_General_election_league_is_supporting_government
+			SWE_update_government_support = yes
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_General_election_league_to_support_the_government"
+			clr_country_flag = SWE_General_election_league_is_supporting_government
+			SWE_update_government_support = yes 
+		}
+	}
+	
+	SWE_convince_the_nazis_to_support_the_government = {
+		icon = GFX_decision_generic_political_address
+		priority = 50
+
+		available = {
+			OR = { 
+				has_country_flag = SWE_Peoples_party_is_government
+				has_country_flag = SWE_Farm_league_is_government 
+				has_country_flag = SWE_General_election_league_is_government 
+			}
+			NOT = { has_country_flag = SWE_nazis_is_supporting_government }
+			NOT = { has_country_flag = SWE_nazis_dont_want_to_vote }
+		}
+		visible = { 
+			check_variable = { SWE_deputies_of_nazi > 0 }
+			NOT = { has_country_flag = SWE_nazis_is_government }
+		}
+	#	modifier = {
+	#		civilian_factory_use = 3
+	#	}
+		custom_cost_trigger = {
+			
+			if = { 
+				limit = { check_variable = { SWE_deputies_of_nazi < 10 } }
+				set_temp_variable = { custom_cost_pp = 30 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_deputies_of_nazi }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		}
+		custom_cost_text = pol_power_cost
+		days_remove = 90
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_nazis_to_support_the_government"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_deputies_of_nazi < 10 } }
+					set_temp_variable = { custom_cost_pp = -30 }
+					add_political_power = custom_cost_pp 
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_deputies_of_nazi }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp 
+				}
+			}
+			set_country_flag = SWE_nazis_is_supporting_government
+			SWE_update_government_support = yes
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_convince_the_nazis_to_support_the_government"
+			clr_country_flag = SWE_nazis_is_supporting_government
+			SWE_update_government_support = yes 
+		}
+	}
+	
+	
+	SWE_vote_for_mobilisation = {
+		icon = GFX_decision_gre_faction_management_category
+		priority = 50
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_summ_of_deputies > 115 }
+				tooltip = NW_SWE_support_of_government_check_tt 
+			}
+			
+		}
+		visible = { 
+			NOT = { has_idea = tot_economic_mobilisation }
+		}
+		cost = 10 
+		days_remove = 20
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_vote_for_mobilisation"
+			
+			if = { 
+				limit = { 
+					OR = { 
+						has_war = yes 
+						any_other_country = { is_justifying_wargoal_against = ROOT }
+					}
+				}
+			
+			}
+			else = { 
+				set_variable = { SWE_desire_to_want_of_party = 0.25 } #проверка КПШ
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				if = { 
+					limit = { 
+						OR = { 
+							NOT = { has_country_flag = SWE_SDRPSH_is_government }
+							NOT = { has_country_flag = SWE_socialistic_part_is_government }
+						}
+					}
+					multiply_variable = { var = SWE_desire_to_want_of_party value = 1.5 }
+				} 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_KPSH_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.25 } #проверка социалистов 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				if = { 
+					limit = { 
+						OR = { 
+							NOT = { has_country_flag = SWE_KPSH_is_government }
+							NOT = { has_country_flag = SWE_socialistic_part_is_government }
+						}
+					}
+					multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				} 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_socialists_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.5 } #проверка СДРПШ 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				if = { 
+					limit = { 
+						OR = { 
+							NOT = { has_country_flag = SWE_KPSH_is_government }
+							NOT = { has_country_flag = SWE_socialistic_part_is_government }
+						}
+					}
+					multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				} 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_SDRPSH_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.75 } #проверка либералов 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_liberals_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.85 } #проверка аграриев 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_farmers_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 1 } #проверка консерваторов 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_conservatives_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.67 } #проверка нацистов  
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_nazis_dont_want_to_vote
+				}
+				
+			}
+			
+			
+			SWE_update_government_support = yes
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): remove decision SWE_vote_for_mobilisation"
+			custom_effect_tooltip = SWE_results_of_voting_for_mob_tt
+			hidden_effect = { 
+				if = { 
+					limit = { 
+						SWE_summ_of_deputies < 116 
+					}
+					country_event = NW_SWE.62 
+					#ивент о непринятии закона так как это секция провала голосования 
+				}
+				else = { 
+				#	country_event = NW_SWE. 
+					if = {
+						limit = { has_idea = civilian_economy }
+						swap_ideas = {
+							remove_idea = civilian_economy
+							add_idea = low_economic_mobilisation
+						}
+					}
+					else_if = {
+						limit = { has_idea = low_economic_mobilisation }
+						swap_ideas = {
+							remove_idea = low_economic_mobilisation
+							add_idea = partial_economic_mobilisation
+						}
+					}
+					else_if = {
+						limit = { has_idea = partial_economic_mobilisation }
+						swap_ideas = {
+							remove_idea = partial_economic_mobilisation
+							add_idea = war_economy
+						}
+					}
+					else_if = {
+						limit = { has_idea = war_economy }
+						swap_ideas = {
+							remove_idea = war_economy
+							add_idea = tot_economic_mobilisation
+						}
+					}
+				
+				}
+			
+				clr_country_flag = SWE_KPSH_dont_want_to_vote
+				clr_country_flag = SWE_socialists_dont_want_to_vote
+				clr_country_flag = SWE_SDRPSH_dont_want_to_vote
+				clr_country_flag = SWE_liberals_dont_want_to_vote
+				clr_country_flag = SWE_farmers_dont_want_to_vote
+				clr_country_flag = SWE_conservatives_dont_want_to_vote
+				clr_country_flag = SWE_nazis_dont_want_to_vote
+				SWE_update_government_support = yes
+			}
+		}
+	}
+	
+	
+	SWE_vote_for_conscription = {
+		icon = GFX_decision_gre_faction_management_category
+		priority = 50
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_summ_of_deputies > 115 }
+				tooltip = NW_SWE_support_of_government_check_tt 
+			}
+			NOT = { has_country_flag = SWE_SDRPSH_is_government }
+		}
+		visible = { 
+			NOT = { has_idea = scraping_the_barrel }
+		}
+		cost = 10 
+		days_remove = 20
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_vote_for_conscription"
+			
+			if = { 
+				limit = { 
+					OR = { 
+						has_war = yes 
+						any_other_country = { is_justifying_wargoal_against = ROOT }
+					}
+				}
+				
+			}
+			else = { 
+				set_variable = { SWE_desire_to_want_of_party = 0.05 } #проверка КПШ
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_KPSH_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.12 } #проверка социалистов 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						OR = { 
+							NOT = { has_country_flag = SWE_KPSH_is_government }
+							NOT = { has_country_flag = SWE_socialistic_part_is_government }
+						}
+					}
+					multiply_variable = { var = SWE_desire_to_want_of_party value = 1.5 }
+				} 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_socialists_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.25 } #проверка СДРПШ 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						OR = { 
+							NOT = { has_country_flag = SWE_KPSH_is_government }
+							NOT = { has_country_flag = SWE_socialistic_part_is_government }
+						}
+					}
+					multiply_variable = { var = SWE_desire_to_want_of_party value = 0.33 }
+				} 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_SDRPSH_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.5 } #проверка либералов 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_liberals_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.5 } #проверка аграриев 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_farmers_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 1 } #проверка консерваторов 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_conservatives_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 1 } #проверка нацистов  
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_nazis_dont_want_to_vote
+				}
+				
+			}
+			
+			
+			SWE_update_government_support = yes
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): remove decision SWE_vote_for_conscription"
+			custom_effect_tooltip = SWE_results_of_voting_for_mob_tt
+			hidden_effect = { 
+				if = { 
+					limit = { 
+						SWE_summ_of_deputies < 116 
+					}
+					country_event = NW_SWE.62 
+					#ивент о непринятии закона так как это секция провала голосования 
+				}
+				else = { 
+				#	country_event = NW_SWE. 
+					if = {
+						limit = { has_idea = disarmed_nation }
+						swap_ideas = {
+							remove_idea = disarmed_nation
+							add_idea = volunteer_only
+						}
+					}
+					else_if = {
+						limit = { has_idea = volunteer_only }
+						swap_ideas = {
+							remove_idea = volunteer_only
+							add_idea = limited_conscription
+						}
+					}
+					else_if = {
+						limit = { has_idea = limited_conscription }
+						swap_ideas = {
+							remove_idea = limited_conscription
+							add_idea = extensive_conscription
+						}
+					}
+					else_if = {
+						limit = { has_idea = extensive_conscription }
+						swap_ideas = {
+							remove_idea = extensive_conscription
+							add_idea = service_by_requirement
+						}
+					}
+					else_if = {	
+						limit = { has_idea = service_by_requirement }
+						swap_ideas = {
+							remove_idea = service_by_requirement
+							add_idea = all_adults_serve
+						}
+					}
+					else_if = {
+						limit = { has_idea = all_adults_serve }
+						swap_ideas = {
+							remove_idea = all_adults_serve
+							add_idea = scraping_the_barrel
+						}
+					}
+					
+				}
+			
+				clr_country_flag = SWE_KPSH_dont_want_to_vote
+				clr_country_flag = SWE_socialists_dont_want_to_vote
+				clr_country_flag = SWE_SDRPSH_dont_want_to_vote
+				clr_country_flag = SWE_liberals_dont_want_to_vote
+				clr_country_flag = SWE_farmers_dont_want_to_vote
+				clr_country_flag = SWE_conservatives_dont_want_to_vote
+				clr_country_flag = SWE_nazis_dont_want_to_vote
+				SWE_update_government_support = yes
+			}
+		}
+	}
+	
+	SWE_vote_for_deconscription = {
+		icon = GFX_decision_gre_faction_management_category
+		priority = 50
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_summ_of_deputies > 115 }
+				tooltip = NW_SWE_support_of_government_check_tt 
+			}
+			NOT = { 
+				OR = { 
+					has_war = yes 
+					any_other_country = { is_justifying_wargoal_against = ROOT }
+				}
+			}
+			OR = { 
+				NOT = { has_country_flag = SWE_General_election_league_is_government }
+				NOT = { has_country_flag = SWE_Farm_league_is_government }
+			}
+		}
+		visible = { 
+			NOT = { has_idea = disarmed_nation }
+		}
+		cost = 10 
+		days_remove = 20
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_vote_for_deconscription"
+			
+			if = { 
+				limit = { 
+					OR = { 
+						has_war = yes 
+						any_other_country = { is_justifying_wargoal_against = ROOT }
+					}
+				}
+				
+			}
+			else = { 
+				set_variable = { SWE_desire_to_want_of_party = 1 } #проверка КПШ
+				set_temp_variable = { var = SWE_global_threat_influence = global.threat }
+				multiply_temp_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						OR = { 
+							NOT = { has_country_flag = SWE_SDRPSH_is_government }
+							NOT = { has_country_flag = SWE_socialistic_part_is_government }
+						}
+					}
+					multiply_variable = { var = SWE_desire_to_want_of_party value = 1.5 }
+				} 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_KPSH_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.12 } #проверка социалистов 
+				set_temp_variable = { var = SWE_global_threat_influence = global.threat }
+				multiply_temp_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						OR = { 
+							NOT = { has_country_flag = SWE_KPSH_is_government }
+							NOT = { has_country_flag = SWE_socialistic_part_is_government }
+						}
+					}
+					multiply_variable = { var = SWE_desire_to_want_of_party value = 1.5 }
+				} 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_socialists_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.25 } #проверка СДРПШ 
+				set_temp_variable = { var = SWE_global_threat_influence = global.threat }
+				multiply_temp_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						OR = { 
+							NOT = { has_country_flag = SWE_KPSH_is_government }
+							NOT = { has_country_flag = SWE_socialistic_part_is_government }
+						}
+					}
+					multiply_variable = { var = SWE_desire_to_want_of_party value = 0.33 }
+				} 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_SDRPSH_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.5 } #проверка либералов 
+				set_temp_variable = { var = SWE_global_threat_influence = global.threat }
+				multiply_temp_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_liberals_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.5 } #проверка аграриев 
+				set_temp_variable = { var = SWE_global_threat_influence = global.threat }
+				multiply_temp_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_farmers_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 1 } #проверка консерваторов 
+				set_temp_variable = { var = SWE_global_threat_influence = global.threat }
+				multiply_temp_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_conservatives_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 1 } #проверка нацистов  
+				set_temp_variable = { var = SWE_global_threat_influence = global.threat }
+				multiply_temp_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				SWE_conscription_mention_effect = yes 
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_nazis_dont_want_to_vote
+				}
+				
+			}
+			
+			
+			SWE_update_government_support = yes
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): remove decision SWE_vote_for_deconscription"
+			custom_effect_tooltip = SWE_results_of_voting_for_mob_tt
+			hidden_effect = { 
+				if = { 
+					limit = { 
+						SWE_summ_of_deputies < 116 
+					}
+					country_event = NW_SWE.62 
+					#ивент о непринятии закона так как это секция провала голосования 
+				}
+				else = { 
+				#	country_event = NW_SWE. 
+					if = {
+						limit = { has_idea = scraping_the_barrel }
+						swap_ideas = {
+							remove_idea = scraping_the_barrel
+							add_idea = all_adults_serve
+						}
+					}
+					else_if = {
+						limit = { has_idea = all_adults_serve }
+						swap_ideas = {
+							remove_idea = all_adults_serve
+							add_idea = service_by_requirement
+						}
+					}
+					else_if = {
+						limit = { has_idea = service_by_requirement }
+						swap_ideas = {
+							remove_idea = service_by_requirement
+							add_idea = extensive_conscription
+						}
+					}
+					else_if = {
+						limit = { has_idea = extensive_conscription }
+						swap_ideas = {
+							remove_idea = extensive_conscription
+							add_idea = limited_conscription
+						}
+					}
+					else_if = {	
+						limit = { has_idea = limited_conscription }
+						swap_ideas = {
+							remove_idea = limited_conscription
+							add_idea = volunteer_only
+						}
+					}
+					else_if = {
+						limit = { has_idea = volunteer_only }
+						swap_ideas = {
+							remove_idea = volunteer_only
+							add_idea = disarmed_nation
+						}
+					}
+					
+				}
+			
+				clr_country_flag = SWE_KPSH_dont_want_to_vote
+				clr_country_flag = SWE_socialists_dont_want_to_vote
+				clr_country_flag = SWE_SDRPSH_dont_want_to_vote
+				clr_country_flag = SWE_liberals_dont_want_to_vote
+				clr_country_flag = SWE_farmers_dont_want_to_vote
+				clr_country_flag = SWE_conservatives_dont_want_to_vote
+				clr_country_flag = SWE_nazis_dont_want_to_vote
+				SWE_update_government_support = yes
+			}
+		}
+	}
+	
+	
+	SWE_vote_for_ease_migration = {
+		icon = GFX_decision_gre_faction_management_category
+		priority = 50
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_summ_of_deputies > 115 }
+				tooltip = NW_SWE_support_of_government_check_tt 
+			}
+			OR = { 
+				NOT = { has_country_flag = SWE_General_election_league_is_government }
+				NOT = { has_country_flag = SWE_Farm_league_is_government }
+			}
+		}
+		visible = { 
+			NOT = { has_idea = promoting_immigration }
+		}
+		cost = 10 
+		days_remove = 20
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_vote_for_ease_migration"
+			
+			if = { 
+				limit = { 
+					OR = { 
+						has_war = yes 
+						any_other_country = { is_justifying_wargoal_against = ROOT }
+					}
+				}
+				
+			}
+			else = { 
+				set_variable = { SWE_desire_to_want_of_party = 2 } #проверка КПШ
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_KPSH_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 2 } #проверка социалистов 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_socialists_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 1 } #проверка СДРПШ 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_SDRPSH_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 2 } #проверка либералов 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_liberals_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.33 } #проверка аграриев 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_farmers_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.2 } #проверка консерваторов 
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_conservatives_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.1 } #проверка нацистов  
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_nazis_dont_want_to_vote
+				}
+				
+			}
+			
+			
+			SWE_update_government_support = yes
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): remove decision SWE_vote_for_ease_migration"
+			custom_effect_tooltip = SWE_results_of_voting_for_mob_tt
+			hidden_effect = { 
+				if = { 
+					limit = { 
+						SWE_summ_of_deputies < 116 
+					}
+					country_event = NW_SWE.62 
+					#ивент о непринятии закона так как это секция провала голосования 
+				}
+				else = { 
+				#	country_event = NW_SWE. 
+					if = {
+						limit = { has_idea = closed_border }
+						swap_ideas = {
+							remove_idea = closed_border
+							add_idea = severe_migration_control
+						}
+					}
+					else_if = {
+						limit = { has_idea = severe_migration_control }
+						swap_ideas = {
+							remove_idea = severe_migration_control
+							add_idea = strengthen_border_controls
+						}
+					}
+					else_if = {
+						limit = { has_idea = strengthen_border_controls }
+						swap_ideas = {
+							remove_idea = strengthen_border_controls
+							add_idea = ease_border_control
+						}
+					}
+					else_if = {
+						limit = { has_idea = ease_border_control }
+						swap_ideas = {
+							remove_idea = ease_border_control
+							add_idea = balanced_migration_policy
+						}
+					}
+					else_if = {	
+						limit = { has_idea = balanced_migration_policy }
+						swap_ideas = {
+							remove_idea = balanced_migration_policy
+							add_idea = promoting_immigration
+						}
+					}
+					
+				}
+			
+				clr_country_flag = SWE_KPSH_dont_want_to_vote
+				clr_country_flag = SWE_socialists_dont_want_to_vote
+				clr_country_flag = SWE_SDRPSH_dont_want_to_vote
+				clr_country_flag = SWE_liberals_dont_want_to_vote
+				clr_country_flag = SWE_farmers_dont_want_to_vote
+				clr_country_flag = SWE_conservatives_dont_want_to_vote
+				clr_country_flag = SWE_nazis_dont_want_to_vote
+				SWE_update_government_support = yes
+			}
+		}
+	}
+	
+	SWE_vote_for_hard_migration = {
+		icon = GFX_decision_gre_faction_management_category
+		priority = 50
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_summ_of_deputies > 115 }
+				tooltip = NW_SWE_support_of_government_check_tt 
+			}
+		}
+		visible = { 
+			NOT = { has_idea = closed_border }
+		}
+		cost = 10 
+		days_remove = 20
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_vote_for_hard_migration"
+			
+			if = { 
+				limit = { 
+					OR = { 
+						has_war = yes 
+						any_other_country = { is_justifying_wargoal_against = ROOT }
+					}
+				}
+				
+			}
+			else = { 
+				set_variable = { SWE_desire_to_want_of_party = 0.2 } #проверка КПШ
+				set_temp_variable = { var = SWE_global_threat_influence value = global.threat }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_KPSH_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.1 } #проверка социалистов 
+				set_temp_variable = { var = SWE_global_threat_influence value = global.threat }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_socialists_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.33 } #проверка СДРПШ 
+				set_temp_variable = { var = SWE_global_threat_influence value = global.threat }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_SDRPSH_dont_want_to_vote
+				}
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.05 } #проверка либералов 
+				set_temp_variable = { var = SWE_global_threat_influence value = global.threat }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_liberals_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.33 } #проверка аграриев 
+				set_temp_variable = { var = SWE_global_threat_influence value = global.threat }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_farmers_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.75 } #проверка консерваторов 
+				set_temp_variable = { var = SWE_global_threat_influence value = global.threat }
+				divide_variable = { var = SWE_desire_to_want_of_party value = SWE_global_threat_influence }
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_conservatives_dont_want_to_vote
+				}
+				
+				
+				set_variable = { SWE_desire_to_want_of_party = 0.75 } #проверка нацистов  
+				multiply_variable = { var = SWE_desire_to_want_of_party value = global.threat }
+				multiply_variable = { var = SWE_desire_to_want_of_party value = 2 }
+				if = { 
+					limit = { 
+						SWE_desire_to_want_of_party < 0.5 
+					}
+					set_country_flag = SWE_nazis_dont_want_to_vote
+				}
+				
+			}
+			
+			
+			SWE_update_government_support = yes
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): remove decision SWE_vote_for_hard_migration"
+			custom_effect_tooltip = SWE_results_of_voting_for_mob_tt
+			hidden_effect = { 
+				if = { 
+					limit = { 
+						SWE_summ_of_deputies < 116 
+					}
+					country_event = NW_SWE.62 
+					#ивент о непринятии закона так как это секция провала голосования 
+				}
+				else = { 
+				#	country_event = NW_SWE. 
+					if = {
+						limit = { has_idea = promoting_immigration }
+						swap_ideas = {
+							remove_idea = promoting_immigration
+							add_idea = balanced_migration_policy
+						}
+					}
+					else_if = {
+						limit = { has_idea = balanced_migration_policy }
+						swap_ideas = {
+							remove_idea = balanced_migration_policy
+							add_idea = ease_border_control
+						}
+					}
+					else_if = {
+						limit = { has_idea = ease_border_control }
+						swap_ideas = {
+							remove_idea = ease_border_control
+							add_idea = strengthen_border_controls
+						}
+					}
+					else_if = {
+						limit = { has_idea = strengthen_border_controls }
+						swap_ideas = {
+							remove_idea = strengthen_border_controls
+							add_idea = severe_migration_control
+						}
+					}
+					else_if = {	
+						limit = { has_idea = severe_migration_control }
+						swap_ideas = {
+							remove_idea = severe_migration_control
+							add_idea = closed_border
+						}
+					}
+					
+				}
+			
+				clr_country_flag = SWE_KPSH_dont_want_to_vote
+				clr_country_flag = SWE_socialists_dont_want_to_vote
+				clr_country_flag = SWE_SDRPSH_dont_want_to_vote
+				clr_country_flag = SWE_liberals_dont_want_to_vote
+				clr_country_flag = SWE_farmers_dont_want_to_vote
+				clr_country_flag = SWE_conservatives_dont_want_to_vote
+				clr_country_flag = SWE_nazis_dont_want_to_vote
+				SWE_update_government_support = yes
+			}
+		}
+	}
+	
+}
+
+SWE_metro_in_stockholm_category = { 
+	SWE_build_a_new_section_of_metroline = {
+		icon = SWE_build_a_new_section_of_metroline
+		priority = 50
+
+		available = {
+			num_of_available_civilian_factories > 2
+		}
+	#	visible = { 
+	#		has_completed_focus = SWE_metro_in_stockholm
+	#	}
+		modifier = {
+			civilian_factory_use = 3
+		}
+		cost = 100
+		days_remove = 450
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_build_a_new_section_of_metroline"
+			
+		}
+ 		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_build_a_new_section_of_metroline"
+			if = { 
+				limit = { 
+					141 = { NOT = { infrastructure_level = max } } 
+				}
+				141 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes		
+					}
+				}
+			}
+			else_if = { 
+				limit = { 141 = { NOT = { bunker_level = max } } }
+				141 = {
+					add_building_construction = {
+						type = bunker
+						province = 6050
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = { 
+				141 = {
+					add_extra_state_shared_building_slots = 1
+				}
+			}
+		}
+	}
+
+}
+
+SWE_bearing_category = { 
+	
+	SWE_increase_quota_of_germany = { 
+		icon = SWE_increase_quota_of_germany
+		priority = 100
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_bearings_of_germany < 100 }
+				tooltip = SWE_german_max_quota_check_tt 
+			}
+		}
+		visible = { 
+			NOT = { has_war_with = GER }
+		}
+		modifier = {
+			
+		}
+		targets = { GER }
+		custom_cost_trigger = {
+			if = { 
+				limit = { check_variable = { SWE_bearings_of_germany < 6 } }
+				set_temp_variable = { custom_cost_pp = 5 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_bearings_of_germany }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		
+		}
+		custom_cost_text = pol_power_cost
+	#	days_remove = 450
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_increase_quota_of_germany"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_germany < 6 } }
+					set_temp_variable = { custom_cost_pp = -5 }
+					add_political_power = custom_cost_pp
+					
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_bearings_of_germany }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp
+					
+				}
+			}
+			add_to_variable = { SWE_bearings_of_germany = 1 tooltip = SWE_change_of_german_quota_tt }
+			add_to_variable = { SWE_undistributed_bearings = -1 tooltip = SWE_change_of_SWE_undistributed_bearings_tt }
+			custom_effect_tooltip = SWE_payment_for_bearings_tooltip
+			add_to_variable = { SWE_payment_for_bearings_var_GT = 0.01 tooltip = enemy_justify_war_goal_time_tooltip }
+			add_to_variable = { SWE_payment_for_bearings_var_IC = 0.005 tooltip = modifier_production_speed_industrial_complex_factor_tooltip }
+			GER = { 
+				if = { 
+					limit = { NOT = { has_dynamic_modifier = { modifier = SWE_bearings_from_sweden } } }
+					add_dynamic_modifier = { 
+						modifier = SWE_bearings_from_sweden 
+					}
+					set_variable = { SWE_bearings_from_sweden_var_IC = -0.0025 }
+					set_variable = { SWE_bearings_from_sweden_var_CF = 0.0015 }
+					set_variable = { SWE_bearings_from_sweden_var_CD = 0.0015 }
+	
+				}
+				else = { 
+					custom_effect_tooltip = SWE_bearings_from_sweden_tooltip
+					add_to_variable = { SWE_bearings_from_sweden_var_CT = -0.0025 tooltip = production_speed_buildings_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CF = 0.0015 tooltip = industrial_capacity_factory_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CD = 0.0015 tooltip = industrial_capacity_dockyard_tooltip }				
+				}
+			}
+		}
+	}
+	
+	SWE_reduce_quota_of_germany = { 
+		icon = SWE_reduce_quota_of_germany
+		priority = 95
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_bearings_of_germany > 0 }
+				tooltip = SWE_german_min_quota_check_tt 
+			}
+		}
+		visible = { 
+			NOT = { has_war_with = GER }
+		}
+		modifier = {
+			
+		}
+		targets = { GER }
+		custom_cost_trigger = {
+			if = { 
+				limit = { check_variable = { SWE_bearings_of_germany < 6 } }
+				set_temp_variable = { custom_cost_pp = 5 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_bearings_of_germany }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		}
+		custom_cost_text = pol_power_cost
+	#	days_remove = 450
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_reduce_quota_of_germany"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_germany < 6 } }
+					set_temp_variable = { custom_cost_pp = -5 }
+					add_political_power = custom_cost_pp
+					
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_bearings_of_germany }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp
+					
+				}
+			}
+			add_to_variable = { SWE_bearings_of_germany = -1 tooltip = SWE_change_of_german_quota_tt }
+			add_to_variable = { SWE_undistributed_bearings = 1 tooltip = SWE_change_of_SWE_undistributed_bearings_tt }
+			custom_effect_tooltip = SWE_payment_for_bearings_tooltip
+			add_to_variable = { SWE_payment_for_bearings_var_GT = -0.01 tooltip = enemy_justify_war_goal_time_tooltip }
+			add_to_variable = { SWE_payment_for_bearings_var_IC = -0.005 tooltip = modifier_production_speed_industrial_complex_factor_tooltip }
+			
+			GER = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_germany = 0 } }
+					remove_dynamic_modifier = SWE_bearings_from_sweden
+					
+				}
+				else = { 
+					add_to_variable = { SWE_bearings_from_sweden_var_CT = 0.0025 tooltip = production_speed_buildings_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CF = -0.0015 tooltip = industrial_capacity_factory_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CD = -0.0015 tooltip = industrial_capacity_dockyard_tooltip }
+				}
+			}
+		}
+	}
+	
+	SWE_increase_quota_of_britain = { 
+		icon = SWE_increase_quota_of_britain
+		priority = 90
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_bearings_of_britain < 100 }
+				tooltip = SWE_britain_max_quota_check_tt 
+			}
+		}
+		visible = { 
+			NOT = { has_war_with = ENG }
+		}
+		modifier = {
+			
+		}
+		targets = { ENG }
+		custom_cost_trigger = {
+			if = { 
+				limit = { check_variable = { SWE_bearings_of_britain < 6 } }
+				set_temp_variable = { custom_cost_pp = 5 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_bearings_of_britain }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		
+		}
+		custom_cost_text = pol_power_cost
+	#	days_remove = 450
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_increase_quota_of_britain"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_britain < 6 } }
+					set_temp_variable = { custom_cost_pp = -5 }
+					add_political_power = custom_cost_pp
+					
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_bearings_of_britain }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp
+					
+				}
+			}
+			add_to_variable = { SWE_bearings_of_britain = 1 tooltip = SWE_change_of_britain_quota_tt }
+			add_to_variable = { SWE_undistributed_bearings = -1 tooltip = SWE_change_of_SWE_undistributed_bearings_tt }
+			custom_effect_tooltip = SWE_payment_for_bearings_tooltip
+			add_to_variable = { SWE_payment_for_bearings_var_GT = 0.01 tooltip = enemy_justify_war_goal_time_tooltip }
+			add_to_variable = { SWE_payment_for_bearings_var_IC = 0.005 tooltip = modifier_production_speed_industrial_complex_factor_tooltip }
+			
+			ENG = { 
+				if = { 
+					limit = { NOT = { has_dynamic_modifier = { modifier = SWE_bearings_from_sweden } } }
+					add_dynamic_modifier = { 
+						modifier = SWE_bearings_from_sweden 
+					}
+					set_variable = { SWE_bearings_from_sweden_var_IC = -0.0025 }
+					set_variable = { SWE_bearings_from_sweden_var_CF = 0.0015 }
+					set_variable = { SWE_bearings_from_sweden_var_CD = 0.0015 }
+	
+				}
+				else = { 
+					custom_effect_tooltip = SWE_bearings_from_sweden_tooltip
+					add_to_variable = { SWE_bearings_from_sweden_var_CT = -0.0025 tooltip = production_speed_buildings_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CF = 0.0015 tooltip = industrial_capacity_factory_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CD = 0.0015 tooltip = industrial_capacity_dockyard_tooltip }				
+				}
+			}
+		}
+	}
+	
+	SWE_reduce_quota_of_britain = { 
+		icon = SWE_reduce_quota_of_britain
+		priority = 85
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_bearings_of_britain > 0 }
+				tooltip = SWE_britain_min_quota_check_tt 
+			}
+		}
+		visible = { 
+			NOT = { has_war_with = ENG }
+		}
+		modifier = {
+			
+		}
+		targets = { ENG }
+		custom_cost_trigger = {
+			if = { 
+				limit = { check_variable = { SWE_bearings_of_britain < 6 } }
+				set_temp_variable = { custom_cost_pp = 5 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_bearings_of_britain }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		}
+		custom_cost_text = pol_power_cost
+	#	days_remove = 450
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_reduce_quota_of_britain"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_britain < 6 } }
+					set_temp_variable = { custom_cost_pp = -5 }
+					add_political_power = custom_cost_pp
+					
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_bearings_of_britain }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp
+					
+				}
+			}
+			add_to_variable = { SWE_bearings_of_britain = -1 tooltip = SWE_change_of_britain_quota_tt }
+			add_to_variable = { SWE_undistributed_bearings = 1 tooltip = SWE_change_of_SWE_undistributed_bearings_tt }
+			custom_effect_tooltip = SWE_payment_for_bearings_tooltip
+			add_to_variable = { SWE_payment_for_bearings_var_GT = -0.01 tooltip = enemy_justify_war_goal_time_tooltip }
+			add_to_variable = { SWE_payment_for_bearings_var_IC = -0.005 tooltip = modifier_production_speed_industrial_complex_factor_tooltip }
+			
+			ENG = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_germany = 0 } }
+					remove_dynamic_modifier = SWE_bearings_from_sweden
+				
+				}
+				else = { 
+					add_to_variable = { SWE_bearings_from_sweden_var_CT = 0.0025 tooltip = production_speed_buildings_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CF = -0.0015 tooltip = industrial_capacity_factory_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CD = -0.0015 tooltip = industrial_capacity_dockyard_tooltip }
+				}
+			}
+		}
+	}
+	
+	
+	SWE_increase_quota_of_france = { 
+		icon = SWE_increase_quota_of_france
+		priority = 80
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_bearings_of_france < 100 }
+				tooltip = SWE_france_max_quota_check_tt 
+			}
+		}
+		visible = { 
+			NOT = { has_war_with = FRA }
+		}
+		modifier = {
+			
+		}
+		targets = { FRA }
+		custom_cost_trigger = {
+			if = { 
+				limit = { check_variable = { SWE_bearings_of_france < 6 } }
+				set_temp_variable = { custom_cost_pp = 5 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_bearings_of_france }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		
+		}
+		custom_cost_text = pol_power_cost
+	#	days_remove = 450
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_increase_quota_of_france"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_france < 6 } }
+					set_temp_variable = { custom_cost_pp = -5 }
+					add_political_power = custom_cost_pp
+					
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_bearings_of_france }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp
+					
+				}
+			}
+			add_to_variable = { SWE_bearings_of_france = 1 tooltip = SWE_change_of_france_quota_tt }
+			add_to_variable = { SWE_undistributed_bearings = -1 tooltip = SWE_change_of_SWE_undistributed_bearings_tt }
+			custom_effect_tooltip = SWE_payment_for_bearings_tooltip
+			add_to_variable = { SWE_payment_for_bearings_var_GT = 0.01 tooltip = enemy_justify_war_goal_time_tooltip }
+			add_to_variable = { SWE_payment_for_bearings_var_IC = 0.005 tooltip = modifier_production_speed_industrial_complex_factor_tooltip }
+			
+			FRA = { 
+				if = { 
+					limit = { NOT = { has_dynamic_modifier = { modifier = SWE_bearings_from_sweden } } }
+					add_dynamic_modifier = { 
+						modifier = SWE_bearings_from_sweden 
+					}
+					set_variable = { SWE_bearings_from_sweden_var_IC = -0.0025 }
+					set_variable = { SWE_bearings_from_sweden_var_CF = 0.0015 }
+					set_variable = { SWE_bearings_from_sweden_var_CD = 0.0015 }
+	
+				}
+				else = { 
+					custom_effect_tooltip = SWE_bearings_from_sweden_tooltip
+					add_to_variable = { SWE_bearings_from_sweden_var_CT = -0.0025 tooltip = production_speed_buildings_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CF = 0.0015 tooltip = industrial_capacity_factory_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CD = 0.0015 tooltip = industrial_capacity_dockyard_tooltip }				
+				}
+			}
+		}
+	}
+	
+	SWE_reduce_quota_of_france = { 
+		icon = SWE_reduce_quota_of_france
+		priority = 75
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_bearings_of_france > 0 }
+				tooltip = SWE_france_min_quota_check_tt 
+			}
+		}
+		visible = { 
+			NOT = { has_war_with = FRA }
+		}
+		modifier = {
+			
+		}
+		targets = { FRA }
+		custom_cost_trigger = {
+			if = { 
+				limit = { check_variable = { SWE_bearings_of_france < 6 } }
+				set_temp_variable = { custom_cost_pp = 5 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_bearings_of_france }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		}
+		custom_cost_text = pol_power_cost
+	#	days_remove = 450
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_reduce_quota_of_france"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_france < 6 } }
+					set_temp_variable = { custom_cost_pp = -5 }
+					add_political_power = custom_cost_pp
+					
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_bearings_of_france }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp
+					
+				}
+			}
+			add_to_variable = { SWE_bearings_of_france = -1 tooltip = SWE_change_of_france_quota_tt }
+			add_to_variable = { SWE_undistributed_bearings = 1 tooltip = SWE_change_of_SWE_undistributed_bearings_tt }
+			custom_effect_tooltip = SWE_payment_for_bearings_tooltip
+			add_to_variable = { SWE_payment_for_bearings_var_GT = -0.01 tooltip = enemy_justify_war_goal_time_tooltip }
+			add_to_variable = { SWE_payment_for_bearings_var_IC = -0.005 tooltip = modifier_production_speed_industrial_complex_factor_tooltip }
+			
+			FRA = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_germany = 0 } }
+					remove_dynamic_modifier = SWE_bearings_from_sweden
+				
+				}
+				else = { 
+					add_to_variable = { SWE_bearings_from_sweden_var_CT = 0.0025 tooltip = production_speed_buildings_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CF = -0.0015 tooltip = industrial_capacity_factory_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CD = -0.0015 tooltip = industrial_capacity_dockyard_tooltip }
+				}
+			}
+		}
+	}
+	
+	SWE_increase_quota_of_italy = { 
+		icon = SWE_increase_quota_of_italy
+		priority = 70
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_bearings_of_italy < 100 }
+				tooltip = SWE_italian_max_quota_check_tt 
+			}
+		}
+		visible = { 
+			NOT = { has_war_with = ITA }
+		}
+		modifier = {
+			
+		}
+		targets = { ITA }
+		custom_cost_trigger = {
+			if = { 
+				limit = { check_variable = { SWE_bearings_of_italy < 6 } }
+				set_temp_variable = { custom_cost_pp = 5 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_bearings_of_italy }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		
+		}
+		custom_cost_text = pol_power_cost
+	#	days_remove = 450
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_increase_quota_of_italy"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_italy < 6 } }
+					set_temp_variable = { custom_cost_pp = -5 }
+					add_political_power = custom_cost_pp
+					
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_bearings_of_italy }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp
+					
+				}
+			}
+			add_to_variable = { SWE_bearings_of_italy = 1 tooltip = SWE_change_of_italian_quota_tt }
+			add_to_variable = { SWE_undistributed_bearings = -1 tooltip = SWE_change_of_SWE_undistributed_bearings_tt }
+			custom_effect_tooltip = SWE_payment_for_bearings_tooltip
+			add_to_variable = { SWE_payment_for_bearings_var_GT = 0.01 tooltip = enemy_justify_war_goal_time_tooltip }
+			add_to_variable = { SWE_payment_for_bearings_var_IC = 0.005 tooltip = modifier_production_speed_industrial_complex_factor_tooltip }
+			
+			ITA = { 
+				if = { 
+					limit = { NOT = { has_dynamic_modifier = { modifier = SWE_bearings_from_sweden } } }
+					add_dynamic_modifier = { 
+						modifier = SWE_bearings_from_sweden 
+					}
+					set_variable = { SWE_bearings_from_sweden_var_IC = -0.0025 }
+					set_variable = { SWE_bearings_from_sweden_var_CF = 0.0015 }
+					set_variable = { SWE_bearings_from_sweden_var_CD = 0.0015 }
+	
+				}
+				else = { 
+					custom_effect_tooltip = SWE_bearings_from_sweden_tooltip
+					add_to_variable = { SWE_bearings_from_sweden_var_CT = -0.0025 tooltip = production_speed_buildings_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CF = 0.0015 tooltip = industrial_capacity_factory_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CD = 0.0015 tooltip = industrial_capacity_dockyard_tooltip }				
+				}
+			}
+		}
+	}
+	
+	SWE_reduce_quota_of_italy = { 
+		icon = SWE_reduce_quota_of_italy
+		priority = 65
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_bearings_of_italy > 0 }
+				tooltip = SWE_italian_min_quota_check_tt 
+			}
+		}
+		visible = { 
+			NOT = { has_war_with = ITA }
+		}
+		modifier = {
+			
+		}
+		targets = { ITA }
+		custom_cost_trigger = {
+			if = { 
+				limit = { check_variable = { SWE_bearings_of_italy < 6 } }
+				set_temp_variable = { custom_cost_pp = 5 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_bearings_of_italy }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		}
+		custom_cost_text = pol_power_cost
+	#	days_remove = 450
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_reduce_quota_of_italy"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_italy < 6 } }
+					set_temp_variable = { custom_cost_pp = -5 }
+					add_political_power = custom_cost_pp
+					
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_bearings_of_italy }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp
+					
+				}
+			}
+			add_to_variable = { SWE_bearings_of_italy = -1 tooltip = SWE_change_of_italian_quota_tt }
+			add_to_variable = { SWE_undistributed_bearings = 1 tooltip = SWE_change_of_SWE_undistributed_bearings_tt }
+			custom_effect_tooltip = SWE_payment_for_bearings_tooltip
+			add_to_variable = { SWE_payment_for_bearings_var_GT = -0.01 tooltip = enemy_justify_war_goal_time_tooltip }
+			add_to_variable = { SWE_payment_for_bearings_var_IC = -0.005 tooltip = modifier_production_speed_industrial_complex_factor_tooltip }
+			
+			ITA = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_germany = 0 } }
+					remove_dynamic_modifier = SWE_bearings_from_sweden
+				
+				}
+				else = { 
+					add_to_variable = { SWE_bearings_from_sweden_var_CT = 0.0025 tooltip = production_speed_buildings_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CF = -0.0015 tooltip = industrial_capacity_factory_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CD = -0.0015 tooltip = industrial_capacity_dockyard_tooltip }
+				}
+			}
+		}
+	}
+	
+	
+	SWE_increase_quota_of_usa = { 
+		icon = SWE_increase_quota_of_usa
+		priority = 60
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_bearings_of_usa < 100 }
+				tooltip = SWE_usa_max_quota_check_tt 
+			}
+		}
+		visible = { 
+			NOT = { has_war_with = USA }
+		}
+		modifier = {
+			
+		}
+		targets = { USA }
+		custom_cost_trigger = {
+			if = { 
+				limit = { check_variable = { SWE_bearings_of_usa < 6 } }
+				set_temp_variable = { custom_cost_pp = 5 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_bearings_of_usa }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		
+		}
+		custom_cost_text = pol_power_cost
+	#	days_remove = 450
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_increase_quota_of_usa"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_usa < 6 } }
+					set_temp_variable = { custom_cost_pp = -5 }
+					add_political_power = custom_cost_pp
+					
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_bearings_of_usa }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp
+					
+				}
+			}
+			add_to_variable = { SWE_bearings_of_usa = 1 tooltip = SWE_change_of_usa_quota_tt }
+			add_to_variable = { SWE_undistributed_bearings = -1 tooltip = SWE_change_of_SWE_undistributed_bearings_tt }
+			custom_effect_tooltip = SWE_payment_for_bearings_tooltip
+			add_to_variable = { SWE_payment_for_bearings_var_GT = 0.01 tooltip = enemy_justify_war_goal_time_tooltip }
+			add_to_variable = { SWE_payment_for_bearings_var_IC = 0.005 tooltip = modifier_production_speed_industrial_complex_factor_tooltip }
+			
+			USA = { 
+				if = { 
+					limit = { NOT = { has_dynamic_modifier = { modifier = SWE_bearings_from_sweden } } }
+					add_dynamic_modifier = { 
+						modifier = SWE_bearings_from_sweden 
+					}
+					set_variable = { SWE_bearings_from_sweden_var_IC = -0.0025 }
+					set_variable = { SWE_bearings_from_sweden_var_CF = 0.0015 }
+					set_variable = { SWE_bearings_from_sweden_var_CD = 0.0015 }
+	
+				}
+				else = { 
+					custom_effect_tooltip = SWE_bearings_from_sweden_tooltip
+					add_to_variable = { SWE_bearings_from_sweden_var_CT = -0.0025 tooltip = production_speed_buildings_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CF = 0.0015 tooltip = industrial_capacity_factory_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CD = 0.0015 tooltip = industrial_capacity_dockyard_tooltip }				
+				}
+			}
+		}
+	}
+	
+	SWE_reduce_quota_of_usa = { 
+		icon = SWE_reduce_quota_of_usa
+		priority = 55
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_bearings_of_usa > 0 }
+				tooltip = SWE_usa_min_quota_check_tt 
+			}
+		}
+		visible = { 
+			NOT = { has_war_with = USA }
+		}
+		modifier = {
+			
+		}
+		targets = { USA }
+		custom_cost_trigger = {
+			if = { 
+				limit = { check_variable = { SWE_bearings_of_usa < 6 } }
+				set_temp_variable = { custom_cost_pp = 5 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+			else = {
+				set_temp_variable = { custom_cost_pp = SWE_bearings_of_usa }
+				multiply_temp_variable = { var = custom_cost_pp value = 3 }
+				check_variable = { has_political_power > custom_cost_pp }
+			}
+		}
+		custom_cost_text = pol_power_cost
+	#	days_remove = 450
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_reduce_quota_of_usa"
+			hidden_effect = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_usa < 6 } }
+					set_temp_variable = { custom_cost_pp = -5 }
+					add_political_power = custom_cost_pp
+					
+				}
+				else = {
+					set_temp_variable = { custom_cost_pp = SWE_bearings_of_usa }
+					multiply_temp_variable = { var = custom_cost_pp value = -3 }
+					add_political_power = custom_cost_pp
+					
+				}
+			}
+			add_to_variable = { SWE_bearings_of_usa = -1 tooltip = SWE_change_of_usa_quota_tt }
+			add_to_variable = { SWE_undistributed_bearings = 1 tooltip = SWE_change_of_SWE_undistributed_bearings_tt }
+			custom_effect_tooltip = SWE_payment_for_bearings_tooltip
+			add_to_variable = { SWE_payment_for_bearings_var_GT = -0.01 tooltip = enemy_justify_war_goal_time_tooltip }
+			add_to_variable = { SWE_payment_for_bearings_var_IC = -0.005 tooltip = modifier_production_speed_industrial_complex_factor_tooltip }
+			
+			USA = { 
+				if = { 
+					limit = { check_variable = { SWE_bearings_of_germany = 0 } }
+					remove_dynamic_modifier = SWE_bearings_from_sweden
+				
+				}
+				else = { 
+					add_to_variable = { SWE_bearings_from_sweden_var_CT = 0.0025 tooltip = production_speed_buildings_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CF = -0.0015 tooltip = industrial_capacity_factory_tooltip }
+					add_to_variable = { SWE_bearings_from_sweden_var_CD = -0.0015 tooltip = industrial_capacity_dockyard_tooltip }
+				}
+			}
+		}
+	}
+
+}
+
+SWE_resources_category = {
+	SWE_norrbottens_decision = { #76
+
+		icon = steel
+
+		allowed = {
+
+		}
+		highlight_states = {
+			highlight_state_targets = {
+				state = 666
+			}
+		}
+		available = {
+			has_tech = excavation4
+			num_of_civilian_factories_available_for_projects > 5
+			controls_state = 666
+			owns_state = 666
+		}
+
+		visible = {
+			owns_state = 666
+			controls_state = 666
+		#	666 = {
+		#		NOT = {
+		#			has_state_flag = has_expanded_mines
+		#		}
+		#	}
+
+			# has_completed_focus = SWE_deep_mining_complexes
+		}
+
+		fire_only_once = yes
+
+		cost = 50
+		days_remove = 120
+
+		modifier = {
+			civilian_factory_use = 5
+		}
+
+		ai_will_do = {
+			base = 1
+		}
+
+		remove_effect = {
+		#	666 = { set_state_flag = has_expanded_mines }
+			666 = {
+				add_resource = {
+					type = steel
+					amount = 40
+				}
+			}
+
+		#	666 = {
+		#		add_resource = {
+		#			type = tungsten
+		#			amount = 12
+		#		}
+		#	}
+
+		#	666 = {
+		#		add_resource = {
+		#			type = chromium
+		#			amount = 5
+		#		}
+		#	}
+		}
+	}
+	
+	SWE_shale_oil_producttion = { #76
+
+		icon = oil
+
+		allowed = {
+
+		}
+		highlight_states = {
+			highlight_state_targets = {
+				state = 141
+			}
+		}
+		available = {
+			has_tech = excavation4
+			num_of_civilian_factories_available_for_projects > 5
+			controls_state = 141
+			owns_state = 141
+			has_completed_focus = SWE_engage_in_shale_oil_production
+		}
+
+		visible = {
+			owns_state = 141
+			controls_state = 141
+			
+		#	has_completed_focus = SWE_engage_in_shale_oil_production
+		}
+
+		fire_only_once = yes
+
+		cost = 50
+		days_remove = 180
+
+		modifier = {
+			civilian_factory_use = 5
+		}
+
+		ai_will_do = {
+			base = 1
+		}
+
+		remove_effect = {
+			141 = {
+				add_resource = {
+					type = oil
+					amount = 20
+				}
+			}
+		}
+	}
+}
+
+SWE_gustav_diplomacy_category = { 
+	
+	
+	SWE_propose_nordic_council = { 
+		icon = SWE_propose_nordic_council
+		priority = 45
+
+		available = {
+			has_country_flag = NW_SWE_veto_for_nordic_council
+		}
+		visible = { 
+			NOT = { has_country_flag = NW_SWE_nordic_council_was_created }
+			has_country_flag = NW_SWE_open_decision_for_nordic_council
+		}
+		modifier = {
+			
+		}
+		cost = 10
+		days_remove = 20
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_propose_nordic_council"
+			custom_effect_tooltip = SWE_nordic_council_tt
+			hidden_effect = { 
+				DEN = { country_event = NW_SWE.63 }
+				NOR = { country_event = NW_SWE.63 }
+			
+			}
+			
+		}
+		
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_propose_nordic_council"
+			hidden_effect = { 
+				if = {
+					limit = { has_country_flag = NW_SWE_veto_for_nordic_council }
+					SWE = { country_event = NW_SWE.64 } 
+				}
+				else = { 
+					set_country_flag = NW_SWE_nordic_council_was_created
+					news_event = NW_SWE_news.4
+				}
+			}
+		}
+	}
+	
+	SWE_offer_a_passport_union = { 
+		icon = SWE_offer_a_passport_union
+		priority = 64
+
+		available = {
+			NOT = { has_country_flag = NW_SWE_passport_union_recently_was_offered }
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_summ_of_deputies > 115 }
+				tooltip = NW_SWE_support_of_government_check_tt 
+			}
+		}
+		visible = { 
+			has_country_flag = NW_SWE_nordic_council_was_created
+			NOT = { has_country_flag = NW_SWE_passport_union_existed }
+		}
+		modifier = {
+			
+		}
+		cost = 10
+		days_remove = 20
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_offer_a_passport_union"
+			DEN = { country_event = NW_SWE.69 }
+			NOR = { country_event = NW_SWE.69 }
+			if = { 
+				limit = { has_country_flag = NW_SWE_Finland_include }
+				FIN = { country_event = NW_SWE.69 }
+				
+			}
+			
+		}
+		
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_offer_a_passport_union"
+			custom_effect_tooltip = SWE_northern_passport_union_tt
+			hidden_effect = { 
+				if = { 
+					limit = { has_country_flag = NW_SWE_veto_for_passport_zone }
+					country_event = NW_SWE.70
+					set_country_flag = NW_SWE_passport_union_recently_was_offered
+					country_event = { id = NW_SWE.75 days = 365 }
+				}
+				else = { 
+					country_event = NW_SWE.71 
+					NOR = { country_event = NW_SWE.71 }
+					DEN = { country_event = NW_SWE.71 }
+					if = { 
+						limit = { has_country_flag = NW_SWE_Finland_include } 
+						FIN = { country_event = NW_SWE.71 }
+					}
+				}
+			}
+		}
+	}
+	
+	SWE_offer_an_economic_cooperation = { 
+		icon = SWE_offer_an_economic_cooperation
+		priority = 66
+
+		available = {
+			NOT = { has_country_flag = NW_SWE_economic_cooperation_recently_was_offered }
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_summ_of_deputies > 115 }
+				tooltip = NW_SWE_support_of_government_check_tt 
+			}
+		}
+		visible = { 
+			has_country_flag = NW_SWE_nordic_council_was_created
+			NOT = { has_country_flag = NW_SWE_passport_union_existed }
+		}
+		modifier = {
+			
+		}
+		cost = 10
+		days_remove = 20
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_offer_an_economic_cooperation"
+			DEN = { country_event = NW_SWE.69 }
+			NOR = { country_event = NW_SWE.69 }
+			if = { 
+				limit = { has_country_flag = NW_SWE_Finland_include }
+				FIN = { country_event = NW_SWE.69 }
+				
+			}
+			
+		}
+		
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_offer_an_economic_cooperation"
+			custom_effect_tooltip = SWE_organization_for_economic_cooperation_tt
+			hidden_effect = { 
+				if = { 
+					limit = { has_country_flag = NW_SWE_veto_for_economic_cooperation }
+					country_event = NW_SWE.70
+					set_country_flag = NW_SWE_economic_cooperation_recently_was_offered
+					country_event = { id = NW_SWE.76 days = 365 }
+				}
+				else = { 
+					country_event = NW_SWE.71 
+					NOR = { country_event = NW_SWE.71 }
+					DEN = { country_event = NW_SWE.71 }
+					if = { 
+						limit = { has_country_flag = NW_SWE_Finland_include } 
+						FIN = { country_event = NW_SWE.71 }
+					}
+				}
+			}
+		}
+	}
+	
+	SWE_invite_finland_to_nordic_council = { 
+		icon = SWE_invite_finland_to_nordic_council
+		priority = 58
+
+		available = {
+			
+		}
+		visible = { 
+			has_country_flag = NW_SWE_nordic_council_was_created
+			NOT = { has_country_flag = NW_SWE_Finland_include }
+		}
+		modifier = {
+			
+		}
+		targets = { FIN }
+		cost = 10
+		days_remove = 360
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_invite_finland_to_nordic_council"
+			FIN = { country_event = NW_SWE.67 }
+			
+		}
+	}
+	
+	SWE_propose_defense_union_again = { 
+		icon = SWE_propose_defense_union_again
+		priority = 50
+
+		available = {
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_summ_of_deputies > 115 }
+				tooltip = NW_SWE_support_of_government_check_tt 
+			}
+		}
+		visible = { 
+			has_country_flag = SWE_defense_union_was_proposed
+			is_in_faction = no
+		}
+		modifier = {
+			
+		}
+		cost = 30
+		days_remove = 450
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_propose_defense_union_again"
+			custom_effect_tooltip = SWE_protection_of_scandinavia_tt
+			
+			hidden_effect = { 
+				DEN = { country_event = NW_SWE.45 }
+				NOR = { country_event = NW_SWE.45 }
+				FIN = { country_event = NW_SWE.45 }
+				SWE = { country_event = { id = NW_SWE.45 days = 15 } } 
+			}
+		}
+	}
+	
+	
+	SWE_propose_federation = { 
+		icon = SWE_propose_federation
+		priority = 50
+
+		available = {
+			is_faction_leader = yes
+			DEN = { is_in_faction_with = SWE }
+			NOR = { is_in_faction_with = SWE }
+			custom_trigger_tooltip = { 
+				check_variable = { SWE_summ_of_deputies > 115 }
+				tooltip = NW_SWE_support_of_government_check_tt 
+			}
+		}
+		visible = { 
+			has_country_flag = SWE_federation_was_proposed
+			is_in_faction = yes
+		}
+		modifier = {
+			
+		}
+		cost = 30
+		days_remove = 20
+		fire_only_once = no
+		
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_propose_federation"
+			DEN = { country_event = { id = NW_SWE.47 days = 10 } }
+			NOR = { country_event = { id = NW_SWE.47 days = 10 } }
+			if = { 
+				limit = { FIN = { is_in_faction_with = SWE } }
+				FIN = { country_event = { id = NW_SWE.47 days = 10 } }
+			}
+		}
+		remove_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_propose_federation"
+			custom_effect_tooltip = SWE_scandivaian_dream_tt
+			hidden_effect = { 
+				if = { 
+					limit = { FIN = { is_in_faction_with = SWE } }
+					if = { 
+						limit = { 
+							has_country_flag = SWE_DEN_want
+							has_country_flag = SWE_NOR_want
+							has_country_flag = SWE_FIN_want
+						}
+						annex_country = {
+							target = DEN
+							transer_troops = yes
+						}
+						annex_country = {
+							target = NOR
+							transer_troops = yes
+						}
+						annex_country = {
+							target = FIN
+							transer_troops = yes
+						}
+						set_cosmetic_tag = SCA_federation
+					}
+					else_if = { 
+						limit = { 
+							has_country_flag = SWE_DEN_want
+							has_country_flag = SWE_NOR_want
+						}
+						annex_country = {
+							target = DEN
+							transer_troops = yes
+						}
+						annex_country = {
+							target = NOR
+							transer_troops = yes
+						}
+						set_cosmetic_tag = SCA_federation
+					}
+					else = {
+						country_event = NW_SWE.48
+						clr_country_flag = SWE_DEN_want
+						clr_country_flag = SWE_NOR_want
+						clr_country_flag = SWE_FIN_want
+					}
+				}
+			}
+		}
+	}
+	
+	SWE_invite_to_alliance = {
+		priority = 50
+		icon = GFX_decision_generic_political_discourse
+		available = {
+			is_faction_leader = yes
+			NOT = { has_war_with = FROM }
+		}
+		visible = { 
+			has_completed_focus = SWE_support_the_concept_of_baltoscandia
+		}
+		target_trigger = {
+			FROM = {
+				OR = {
+					original_tag = LAT
+					original_tag = LIT
+					original_tag = EST
+				}
+				has_capitulated = no
+				has_civil_war = no
+				is_in_faction = no
+				is_subject = no
+			}
+		}
+		targets = { LAT LIT EST }
+		targets_dynamic = yes
+		cost = 25
+		fire_only_once = no
+		days_re_enable = 360
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_invite_to_alliance"
+			FROM = { country_event = { id = generic.5 days = 1 } }
+		}
+	}
+	
+	SWE_new_conference_in_malme = {
+		icon = SWE_new_conference_in_malme
+		priority = 100
+
+		available = {
+			DEN = { is_subject = no }
+			NOR = { is_subject = no }
+		}
+		visible = { 
+			has_completed_focus = SWE_new_meeting_of_nordic
+		}
+		modifier = {
+			
+		}
+		cost = 30
+		fire_only_once = no
+		days_remove = 365
+		complete_effect = {
+			log = "[GetDateText]: [Root.GetName] ([Root.GetTag]): complete decision SWE_new_conference_in_malme"
+			SWE = { country_event = NW_SWE.52 }
+			DEN = { country_event = NW_SWE.52 }
+			NOR = { country_event = NW_SWE.52 }
+			if = { 
+				limit = { FIN = { is_subject = no } }
+				FIN = { country_event = NW_SWE.52 }
+			}
+		}
+		
+	}
+}

@@ -1,4 +1,4 @@
-version="0.8.1"
+version="0.8.2"
 replace_path="common/abilities"
 replace_path="common/ai_areas"
 replace_path="common/ai_faction_theaters"
